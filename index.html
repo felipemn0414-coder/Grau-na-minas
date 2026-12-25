@@ -95,6 +95,25 @@ for(let x=-180;x<=180;x+=40)for(let z=-180;z<=180;z+=40){
 const im=new T.InstancedMesh(new T.BoxGeometry(1,1,1),new T.MeshLambertMaterial(),caixas.length),o=new T.Object3D(),cor=new T.Color();
 caixas.forEach(([w,h,d,c,x,y,z],i)=>{o.position.set(x,y,z);o.scale.set(w,h,d);o.updateMatrix();im.setMatrixAt(i,o.matrix);im.setColorAt(i,cor.set(c))});
 im.frustumCulled=false;S.add(im)}
+/* natal */
+{const luzes=[[],[]],cores=['#ff2b2b','#2bff62','#ffd21f','#3aa0ff','#ff5ad1'];let n=0;
+const luz=(px,py,pz,t)=>{luzes[n&1].push([px,py,pz,t||.24,cores[n%5]]);n++};
+for(let px=-180;px<=180;px+=40)for(let pz=-180;pz<=180;pz+=40)for(let i=0;i<=14;i++)luz(px-13+i*26/14,6.5-Math.sin(i/14*Math.PI)*.7,pz+13.4);
+for(let px=8.2;px<23;px+=.6)luz(px,5.55,-7.8,.16);
+for(let px=23.2;px<30.2;px+=.5)luz(px,3.75,-6.75,.14);
+for(let py=.3;py<3.7;py+=.5){luz(23.15,py,-6.95,.14);luz(30.15,py,-6.95,.14)}
+for(let px=6.5;px<22.5;px+=.8)if(Math.abs(px-13)>1.6)luz(px,1.2,-6.2,.13);
+function pinheiro(px,pz,k){add(S,new T.CylinderGeometry(.18*k,.22*k,.7*k,8),'#6d4c2f',px,.35*k,pz);
+ for(let i=0;i<3;i++)add(S,new T.ConeGeometry((1.15-i*.27)*k,1.2*k,10),'#1f7a35',px,(1.2+i*.65)*k,pz);
+ for(let i=0;i<22;i++){const f=i/22,r=(1.05-f*.85)*k,g=i*2.4;luz(px+Math.cos(g)*r,(.75+f*2.4)*k,pz+Math.sin(g)*r,.11*k)}
+ add(S,new T.OctahedronGeometry(.28*k),new T.MeshBasicMaterial({color:'#ffe14a'}),px,3.35*k,pz)}
+pinheiro(19,-7,.8);pinheiro(8.2,-7,.8);
+for(const px of[60,-100])for(let pz=-180;pz<=180;pz+=40)if(pz%80){pinheiro(px,pz,3);solidos.push([px,pz,1.2])}
+const guirlanda=add(S,new T.TorusGeometry(.42,.13,8,18),'#1f7a35',13,2,-7.74);box(S,.3,.2,.12,'#c62828',13,1.6,-7.64);
+for(const[cx,s]of[[10,1],[17,-1],[20.5,1]]){box(S,.55,.5,.4,s>0?'#c62828':'#1b7f3b',cx,.48,-7.3);box(S,.57,.52,.1,'#ffd54f',cx,.48,-7.3)}
+const grupos=luzes.map(l=>{const m=new T.InstancedMesh(new T.BoxGeometry(1,1,1),new T.MeshBasicMaterial(),l.length),o=new T.Object3D(),c=new T.Color();
+ l.forEach(([px,py,pz,t,cor],i)=>{o.position.set(px,py,pz);o.scale.set(t,t,t);o.updateMatrix();m.setMatrixAt(i,o.matrix);m.setColorAt(i,c.set(cor))});m.frustumCulled=false;S.add(m);return m});
+let pisca=0;setInterval(()=>{pisca^=1;grupos.forEach((g,i)=>g.scale.setScalar(1));grupos[0].visible=true;grupos[1].visible=true;grupos[pisca].visible=false},600)}
 /* moto e piloto */
 const moto=new T.Group(),eixo=new T.Group(),corpo=new T.Group();moto.rotation.order='YXZ';S.add(moto);moto.add(eixo);eixo.position.set(0,.45,-.75);eixo.add(corpo);corpo.position.set(0,-.45,.75);
 const rodas=[];for(const z of[-.75,.75]){const r=new T.Group();r.position.set(0,.45,z);corpo.add(r);rodas.push(r);
